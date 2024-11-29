@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MovieStash</title>
+    <link rel="stylesheet" href="stylesheet.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="background"></div>
+
+<header class="header">
+    <h1>MovieStash</h1>
+</header>
+
+<div class="container">
+    <div class="container2">
+        <!--
+        <div class="create-playlist-card">
+            <div class="header2">
+                <h2>Neue Watchlist</h2>
+                <button class="add-btn" title="Erstellen">
+                    <img src="images/add.png" alt="Hinzufügen" class="icon">
+                </button>
+            </div>
+            <input type="text" placeholder="Watchlist-Titel eingeben" class="playlist-input">
+        </div>
+        -->
+        <div class="search-movie-card">
+            <div class="header2">
+                <h2>Film suchen</h2>
+                <button class="search-btn" title="Hinzufügen">
+                    <img src="images/add.png" alt="Suchen" class="icon">
+                </button>
+            </div>
+            <input type="text" placeholder="Filmtitel eingeben" class="search-input">
+            <div class="results"></div>
+        </div>
+    </div>
+
+    <div class="list-list">
+
+        <div class="film-list">
+            <div class="list-header">
+                <h2 class="list-title">Gesehen</h2>
+            </div>
+
+            <div class="film-card">
+                <div class="film-image">
+                    <img src="images/sample-movie2.jpg" alt="Film Cover">
+                </div>
+                <div class="film-details">
+                    <h2 class="film-title">Film Titel 1</h2>
+                    <p class="film-release">Release-Datum:</p>
+                    <div class="film-rating">
+                        <p>Rating:</p>
+                        <div class="stars">
+                            <button class="star" data-value="1">&#9734;</button>
+                            <button class="star" data-value="2">&#9734;</button>
+                            <button class="star" data-value="3">&#9734;</button>
+                            <button class="star" data-value="4">&#9734;</button>
+                            <button class="star" data-value="5">&#9734;</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="film-actions">
+
+                    <button class="action-btn" title="Entfernen">
+                        <img src="images/close.png" alt="Entfernen" class="action-icon">
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="film-list">
+            <div class="list-header">
+                <h2 class="list-title">Watchlist</h2>
+            </div>
+
+            <div class="film-card">
+                <div class="film-image">
+                    <img src="images/sample-movie2.jpg" alt="Film Cover">
+                </div>
+                <div class="film-details">
+                    <h2 class="film-title">Film Titel 1</h2>
+                    <p class="film-release">Release-Datum:</p>
+                    <div class="film-rating">
+                        <p>Rating:</p>
+                        <div class="stars">
+                            <button class="star" data-value="1">&#9734;</button>
+                            <button class="star" data-value="2">&#9734;</button>
+                            <button class="star" data-value="3">&#9734;</button>
+                            <button class="star" data-value="4">&#9734;</button>
+                            <button class="star" data-value="5">&#9734;</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="film-actions">
+
+                    <button class="action-btn" title="Entfernen">
+                        <img src="images/close.png" alt="Entfernen" class="action-icon">
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="film-list">
+            <div class="list-header">
+                <h2 class="list-title">Thrillers</h2>
+            </div>
+            <div class="film-card">
+                <div class="film-image">
+                    <img src="images/sample-movie2.jpg" alt="Film Cover">
+                </div>
+                <div class="film-details">
+                    <h2 class="film-title">Film Titel 1</h2>
+                    <p class="film-release">Release-Datum:</p>
+                    <div class="film-rating">
+                        <p>Rating:</p>
+                        <div class="stars">
+                            <button class="star" data-value="1">&#9734;</button>
+                            <button class="star" data-value="2">&#9734;</button>
+                            <button class="star" data-value="3">&#9734;</button>
+                            <button class="star" data-value="4">&#9734;</button>
+                            <button class="star" data-value="5">&#9734;</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="film-actions">
+                    <button class="action-btn" title="Entfernen">
+                        <img src="images/close.png" alt="Entfernen" class="action-icon">
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
