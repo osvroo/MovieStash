@@ -64,7 +64,16 @@ $(document).ready(function () {
 
         if (movies && movies.length > 0) {
             movies.forEach(movie => {
-                $('.results').append(`<div class="result-item" data-id="${movie.id}">${movie.title}</div>`);
+                const releaseDate = movie.release_date ? movie.release_date : null;
+
+                const resultHTML = `
+                <div class="result-item" 
+                     data-id="${movie.id}" 
+                     data-title="${movie.title}" 
+                     data-release="${releaseDate}">
+                    ${movie.title} 
+                </div>`;
+                $('.results').append(resultHTML);
             });
         } else {
             $('.results').append('<div class="result-item">Keine Filme gefunden</div>');
@@ -72,12 +81,106 @@ $(document).ready(function () {
 
         // Event-Handler für die Auswahl eines Films
         $('.result-item').on('click', function () {
-            const selectedMovie = $(this).text();
-            $('.search-input').val(selectedMovie);
+            const selectedMovie = {
+                id: $(this).data('id'),
+                title: $(this).data('title'),
+                release_date: $(this).data('release')
+            };
+
+
+            $('.search-input').val(selectedMovie.title);
+            $('.search-input').data('movie', selectedMovie);
             $('.results').empty();
         });
     }
+
+
 });
+
+
+
+
+
+
+
+$('.search-btn').on('click', function () {
+    // Hole den ausgewählten Film aus der Eingabe
+    const selectedMovieTitle = $('.search-input').val();
+    const selectedMovie = $('.search-input').data('movie'); // Daten aus dem Such-Click-Handler
+
+    if (!selectedMovie) {
+        alert('Bitte einen Film aus der Suche auswählen.');
+        return;
+    }
+
+    // Erstelle das Objekt für den neuen Watchlist-Eintrag
+    const watchlistId = 1; // Hier ist die Watchlist-ID festgelegt
+    const newEntry = {
+        title: selectedMovie.title,
+        releaseDate: selectedMovie.release_date || null,
+        rating: 5
+    };
+
+    // Sende die Daten ans Backend
+    $.ajax({
+        url: `/api/watchlist-entries?watchlistId=${watchlistId}`,
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(newEntry),
+        success: function (response) {
+            alert('Film erfolgreich zur Watchlist hinzugefügt!');
+            updateWatchlistUI(response); // UI aktualisieren
+        },
+        error: function (error) {
+            console.error('Fehler beim Hinzufügen des Films:', error);
+            alert('Fehler beim Hinzufügen des Films.');
+        }
+    });
+    function updateWatchlistUI(entry) {
+        const filmHTML = `
+        <div class="film-card">
+            <div class="film-details">
+                <h2 class="film-title">${entry.title}</h2>
+                <p class="film-release">Release-Datum: ${entry.releaseDate || 'Kein Datum'}</p>
+                <div class="film-rating">
+                    <p>Rating: ${entry.rating}</p>
+                </div>
+            </div>
+        </div>
+    `;
+
+        $('.list-list').append(filmHTML); // Füge den neuen Film zur UI hinzu
+    }
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 function fetchWatchlists() {
@@ -133,8 +236,3 @@ $(document).ready(function () {
     // Watchlists beim Laden der Seite abrufen und rendern
     fetchWatchlists();
 });
-
-
-
-
-

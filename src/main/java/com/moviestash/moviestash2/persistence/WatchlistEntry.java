@@ -1,9 +1,10 @@
 package com.moviestash.moviestash2.persistence;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-
-//Klasse für Film Einträge
+import java.time.format.DateTimeFormatter;
 
 @Entity
 public class WatchlistEntry {
@@ -13,12 +14,13 @@ public class WatchlistEntry {
 
     @ManyToOne
     @JoinColumn(name = "watchlist_id", nullable = false)
+    @JsonIgnore
     private Watchlist watchlist;
 
     @Column(nullable = false)
     private String title;
 
-    @Column(name = "release_date", nullable = false)
+    @Column(name = "release_date", nullable = true)
     private LocalDate releaseDate;
 
     @Column(nullable = false)
@@ -56,8 +58,13 @@ public class WatchlistEntry {
         return releaseDate;
     }
 
-    public void setReleaseDate(LocalDate releaseDate) {
-        this.releaseDate = releaseDate;
+    public void setReleaseDate(String releaseDate) {
+        if (releaseDate != null && !releaseDate.isEmpty() && !releaseDate.equals("null")) {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            this.releaseDate = LocalDate.parse(releaseDate, formatter);
+        } else {
+            this.releaseDate = LocalDate.of(1900, 1, 1); // Platzhalterwert
+        }
     }
 
     public float getRating() {

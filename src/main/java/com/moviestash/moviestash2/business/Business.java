@@ -2,12 +2,15 @@ package com.moviestash.moviestash2.business;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.moviestash.moviestash2.persistence.WatchlistEntry;
+import com.moviestash.moviestash2.persistence.WatchlistEntryRepository;
 import org.springframework.stereotype.Service;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -22,12 +25,13 @@ import com.moviestash.moviestash2.persistence.WatchlistRepository;
 public class Business {
 
     private final WatchlistRepository watchlistRepository;
+    private final WatchlistEntryRepository watchlistEntryRepository;
 
-    // Konstruktor-Injection (empfohlen in Spring)
-    public Business(WatchlistRepository watchlistRepository) {
+    // Konstruktor-Injektion
+    public Business(WatchlistRepository watchlistRepository, WatchlistEntryRepository watchlistEntryRepository) {
         this.watchlistRepository = watchlistRepository;
+        this.watchlistEntryRepository = watchlistEntryRepository;
     }
-
     // Geschäftsmethode: Alle Watchlists abrufen
     public List<Watchlist> getAllWatchlists() {
         return watchlistRepository.findAll();
@@ -43,6 +47,36 @@ public class Business {
     public void deleteWatchlist(int id) {
         watchlistRepository.deleteById(id);
     }
+
+
+
+
+
+    public WatchlistEntry addEntryToWatchlist(int watchlistId, WatchlistEntry entry) {
+        System.out.println("Watchlist ID: " + watchlistId);
+        System.out.println("Entry: " + entry.getTitle());
+
+        Watchlist watchlist = watchlistRepository.findById(watchlistId)
+                .orElseThrow(() -> new IllegalArgumentException("Watchlist nicht gefunden!"));
+
+        entry.setWatchlist(watchlist);
+        entry.setAddedAt(LocalDateTime.now());
+        return watchlistEntryRepository.save(entry);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     //API Verbindung zu der Film Datenbank
