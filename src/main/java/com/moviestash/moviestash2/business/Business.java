@@ -13,9 +13,39 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.moviestash.moviestash2.persistence.Watchlist;
+import com.moviestash.moviestash2.persistence.WatchlistRepository;
+
+
+
 @Service
 public class Business {
-//API Connection
+
+    private final WatchlistRepository watchlistRepository;
+
+    // Konstruktor-Injection (empfohlen in Spring)
+    public Business(WatchlistRepository watchlistRepository) {
+        this.watchlistRepository = watchlistRepository;
+    }
+
+    // Geschäftsmethode: Alle Watchlists abrufen
+    public List<Watchlist> getAllWatchlists() {
+        return watchlistRepository.findAll();
+    }
+
+    // Geschäftsmethode: Neue Watchlist erstellen
+    public Watchlist createWatchlist(String name) {
+        Watchlist watchlist = new Watchlist();
+        watchlist.setName(name);
+        return watchlistRepository.save(watchlist);
+    }
+
+    public void deleteWatchlist(int id) {
+        watchlistRepository.deleteById(id);
+    }
+
+
+    //API Verbindung zu der Film Datenbank
     private static final String API_BASE_URL = "https://api.themoviedb.org/3/search/movie";
     private static final String API_KEY = "Bearer eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI0MmM1YWFjZTI1MGZhNjRlYTk5ZjMzNDQxMTVjMGQ0OCIsIm5iZiI6MTczMjI2NzY2NS42MTAxNTk5LCJzdWIiOiI2NzQwNGRiMzRiMTViOGFlMzFhZmVmMzIiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.r6bw51tLYIHkg9WRsPep-pBFlLw_HPjBVJoQwgPQbfY";
 

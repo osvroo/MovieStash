@@ -1,15 +1,14 @@
 package com.moviestash.moviestash2.service;
-
 import com.moviestash.moviestash2.business.Business;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 import java.util.Map;
 
+//Klasse zum suchen von Watchlists
+
 @RestController
-public class Service {
+public class MovieSearchService {
 
     @Autowired
     private Business business;

@@ -80,6 +80,59 @@ $(document).ready(function () {
 });
 
 
+function fetchWatchlists() {
+    $.ajax({
+        url: '/api/watchlists', // Endpoint zum Abrufen der Watchlists
+        method: 'GET',
+        success: function (watchlists) {
+            renderWatchlists(watchlists);
+        },
+        error: function (err) {
+            console.error('Fehler beim Abrufen der Watchlists:', err);
+            $('.list-list').html('<div class="error">Fehler beim Laden der Watchlists.</div>');
+        }
+    });
+}
+
+function renderWatchlists(watchlists) {
+    // Container für die Listen leeren
+    $('.list-list').empty();
+
+    if (watchlists && watchlists.length > 0) {
+        // Jede Watchlist rendern
+        watchlists.forEach(watchlist => {
+            let entriesHTML = '';
+
+            // Einträge der Watchlist prüfen und rendern
+            if (watchlist.entries && watchlist.entries.length > 0) {
+                watchlist.entries.forEach(entry => {
+                    entriesHTML += `
+                        
+                    `;
+                });
+            }
+
+            // HTML für die gesamte Watchlist erstellen
+            const watchlistHTML = `
+                <div class="film-list">
+                    <div class="list-header">
+                        <h2 class="list-title">${watchlist.name}</h2>
+                    </div>
+                    ${entriesHTML}
+                </div>
+            `;
+
+            // Watchlist-HTML in den Container einfügen
+            $('.list-list').append(watchlistHTML);
+        });
+    } else {
+        $('.list-list').html('<div class="info">Keine Watchlists gefunden.</div>');
+    }
+}
+$(document).ready(function () {
+    // Watchlists beim Laden der Seite abrufen und rendern
+    fetchWatchlists();
+});
 
 
 
