@@ -110,7 +110,6 @@ $(document).ready(function () {
 
 $('.search-btn').on('click', function () {
     // Hole den ausgewählten Film aus der Eingabe
-    const selectedMovieTitle = $('.search-input').val();
     const selectedMovie = $('.search-input').data('movie'); // Daten aus dem Such-Click-Handler
 
     if (!selectedMovie) {
@@ -118,29 +117,99 @@ $('.search-btn').on('click', function () {
         return;
     }
 
-    const watchlistId = 1; // Beispiel: feste ID für die Watchlist
-    const newEntry = {
-        title: selectedMovie.title,
-        releaseDate: selectedMovie.release_date || null,
-        rating: 5
-    };
+    // Bestehenden Dialog entfernen, falls vorhanden
+    $('.dialog-overlay').remove();
 
-    // Sende die Daten ans Backend
+    // Abrufen der Watchlists und Erstellen des Dialogs
     $.ajax({
-        url: `/api/watchlist-entries?watchlistId=${watchlistId}`,
-        method: 'POST',
-        contentType: 'application/json',
-        data: JSON.stringify(newEntry),
-        success: function (response) {
-            console.log("API Response:", response); // Überprüfe, ob entryId enthalten ist
-            fetchWatchlists();
+        url: '/api/watchlists',
+        method: 'GET',
+        success: function (watchlists) {
+            let dynamicListsHTML = '';
+
+            // Dynamische Checkbox-Liste erstellen
+            watchlists.forEach(watchlist => {
+                dynamicListsHTML += `
+                    <div>
+                        <label>
+                            <input type="radio" name="watchlist" value="${watchlist.watchlistId}" class="list-radio">
+                            ${watchlist.name}
+                        </label>
+                    </div>
+                `;
+            });
+
+            const dialogHTML = `
+                <div class="dialog-overlay">
+                    <div class="dialog">
+                        <h2>Film hinzufügen</h2>
+                        <div class="dialog-content">
+                            ${dynamicListsHTML}
+                        </div>
+                        <div class="dialog-actions">
+                            <button id="dialog-confirm">Bestätigen</button>
+                            <button id="dialog-cancel">Abbrechen</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Dialog zum Body hinzufügen
+            $('body').append(dialogHTML);
+            $('.dialog-overlay').fadeIn(400);
+
+            // Abbrechen-Button
+            $('#dialog-cancel').click(function () {
+                $('.dialog-overlay').fadeOut(400, function () {
+                    $(this).remove();
+                });
+            });
+
+            // Bestätigen-Button
+            $('#dialog-confirm').click(function () {
+                const selectedWatchlistId = $('input[name="watchlist"]:checked').val();
+
+                if (!selectedWatchlistId) {
+                    alert('Bitte eine Watchlist auswählen!');
+                    return;
+                }
+
+                const newEntry = {
+                    title: selectedMovie.title,
+                    releaseDate: selectedMovie.release_date || null,
+                    rating: 5
+                };
+
+                // Sende die Daten ans Backend
+                $.ajax({
+                    url: `/api/watchlist-entries?watchlistId=${selectedWatchlistId}`,
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(newEntry),
+                    success: function (response) {
+                        console.log(`Film zur Watchlist ${selectedWatchlistId} hinzugefügt:`, response);
+                        fetchWatchlists(); // Aktualisiere die Watchlists
+                    },
+                    error: function (error) {
+                        console.error(`Fehler beim Hinzufügen zur Watchlist ${selectedWatchlistId}:`, error);
+                        alert('Fehler beim Hinzufügen des Films.');
+                    }
+                });
+
+                $('.dialog-overlay').fadeOut(400, function () {
+                    $(this).remove();
+                });
+
+                $('.search-input').val('');
+            });
         },
-        error: function (error) {
-            console.error('Fehler beim Hinzufügen des Films:', error);
-            alert('Fehler beim Hinzufügen des Films.');
+        error: function (err) {
+            console.error('Fehler beim Abrufen der Watchlists:', err);
+            alert('Fehler beim Abrufen der Watchlists.');
         }
     });
 });
+
 
 
 
