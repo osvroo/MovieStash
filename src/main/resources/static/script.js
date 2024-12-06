@@ -50,10 +50,11 @@ $(document).ready(function () {
     });
 
     function fetchMovies(query) {
+        const encodedQuery = encodeURIComponent(query); // Kodiert Leerzeichen und Sonderzeichen
         $.ajax({
             url: '/movies/search',
             method: 'GET',
-            data: { query: query },
+            data: { query: encodedQuery },
             success: function (movies) {
                 displayResults(movies);
             },
@@ -64,6 +65,7 @@ $(document).ready(function () {
             }
         });
     }
+
 
     function displayResults(movies) {
         $('.results').empty();
