@@ -1,3 +1,6 @@
+
+
+//-------------------------------------------------------------------------------
 //Funktion für bessere Tooltips
 $(document).ready(function () {
     $('body').on('mouseenter', '.action-btn, .add-btn, .delete-list-btn, .search-btn', function (event) {
@@ -30,8 +33,11 @@ $(document).ready(function () {
     });
 });
 
+
 //-------------------------------------------------------------------------------
-//Suchfunktion
+//Suchfunktion der Filme über externe API
+
+
 $(document).ready(function () {
     $('.search-input').on('input', function () {
         const query = $(this).val().trim();
@@ -93,14 +99,12 @@ $(document).ready(function () {
             $('.results').empty();
         });
     }
-
-
 });
 
 
 
 //-------------------------------------------------------------------------------
-//Hinzufügen des Filmes
+//Hinzufügen des Filmes zur DB
 
 
 
@@ -127,8 +131,8 @@ $('.search-btn').on('click', function () {
         method: 'POST',
         contentType: 'application/json',
         data: JSON.stringify(newEntry),
-        success: function () {
-            // Rufe die gesamte Watchlist erneut ab und rendere sie
+        success: function (response) {
+            console.log("API Response:", response); // Überprüfe, ob entryId enthalten ist
             fetchWatchlists();
         },
         error: function (error) {
@@ -140,34 +144,8 @@ $('.search-btn').on('click', function () {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
 //-------------------------------------------------------------------------------
 //Darstellen der Watchlist und Filme
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 function fetchWatchlists() {
@@ -185,15 +163,8 @@ function fetchWatchlists() {
 }
 
 
-
-
-
-
-
-
-
 function renderWatchlists(watchlists) {
-    $('.list-list').empty(); // Clear the container first
+    $('.list-list').empty();
 
     if (watchlists && watchlists.length > 0) {
         watchlists.forEach(watchlist => {
@@ -222,17 +193,18 @@ function renderWatchlists(watchlists) {
                                 </div>
                             </div>
                             <div class="film-actions">
-                                <button class="action-btn" title="Entfernen" data-id="${entry.id}">
-                                    <img src="images/close.png" alt="Entfernen" class="action-icon">
-                                </button>
-                            </div>
+                            <button class="action-btn" title="Entfernen" data-id="${entry.entryId}">
+                             <img src="images/close.png" alt="Entfernen" class="action-icon">
+                            </button>
+                        </div>
+
                         </div>`;
                 });
             } else {
                 entriesHTML = '<div class="info">Keine Filme in dieser Liste.</div>';
             }
 
-            // Create HTML for the watchlist
+
             const watchlistHTML = `
                 <div class="film-list">
                     <div class="list-header">
@@ -241,7 +213,7 @@ function renderWatchlists(watchlists) {
                     ${entriesHTML}
                 </div>`;
 
-            // Append the watchlist HTML to the container
+
             $('.list-list').append(watchlistHTML);
         });
     } else {
@@ -249,23 +221,31 @@ function renderWatchlists(watchlists) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 $(document).ready(function () {
-    // Watchlists beim Laden der Seite abrufen und rendern
     fetchWatchlists();
+});
+
+
+//-------------------------------------------------------------------------------
+//Löschen des Filmes
+
+$(document).on('click', '.action-btn', function () {
+    const entryId = $(this).data('id'); // Hole die ID des zu löschenden Films
+
+    if (!entryId) {
+        alert('Fehler: Keine gültige ID gefunden.');
+        return;
+    }
+
+    // AJAX DELETE-Anfrage
+    $.ajax({
+        url: `/api/watchlist-entries/${entryId}`, // Endpunkt für das Löschen
+        method: 'DELETE',
+        success: function () {
+            fetchWatchlists(); // Aktualisiere die Liste nach dem Löschen
+        },
+        error: function (error) {
+            console.error('Fehler beim Löschen des Films:', error);
+        }
+    });
 });

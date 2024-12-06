@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.moviestash.moviestash2.persistence.WatchlistEntry;
 import com.moviestash.moviestash2.persistence.WatchlistEntryRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.BufferedReader;
@@ -51,7 +52,7 @@ public class Business {
 
 
 
-
+    // Eintrag in die Watchlist hinzufügen
     public WatchlistEntry addEntryToWatchlist(int watchlistId, WatchlistEntry entry) {
         System.out.println("Watchlist ID: " + watchlistId);
         System.out.println("Entry: " + entry.getTitle());
@@ -68,6 +69,16 @@ public class Business {
 
 
 
+
+
+
+    public void deleteWatchlistEntryById(int id) {
+        if (watchlistEntryRepository.existsById(id)) {
+            watchlistEntryRepository.deleteById(id);
+        } else {
+            throw new IllegalArgumentException("Eintrag mit ID " + id + " nicht gefunden.");
+        }
+    }
 
 
 
