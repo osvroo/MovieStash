@@ -56,14 +56,17 @@ $(document).ready(function () {
             method: 'GET',
             data: { query: encodedQuery },
             success: function (movies) {
+                console.log('API Movies Response 22:', movies); // Logge die gesamte Antwort
                 displayResults(movies);
             },
             error: function (err) {
                 console.error('Fehler beim Abrufen der Filme:', err);
                 $('.results').empty();
                 $('.results').append('<div class="result-item">Fehler beim Abrufen der Filme</div>');
+                console.log($('.results').html());
             }
         });
+
     }
 
 
@@ -72,6 +75,7 @@ $(document).ready(function () {
 
         if (movies && movies.length > 0) {
             movies.forEach(movie => {
+                console.log('Movie Release Date API:', movie.release_date);
                 const releaseDate = movie.release_date ? movie.release_date : null;
 
                 const resultHTML = `
@@ -82,10 +86,14 @@ $(document).ready(function () {
                     ${movie.title} 
                 </div>`;
                 $('.results').append(resultHTML);
+
+
             });
         } else {
             $('.results').append('<div class="result-item">Keine Filme gefunden</div>');
         }
+
+
 
         // Event-Handler für die Auswahl eines Films
         $('.result-item').on('click', function () {
@@ -180,7 +188,13 @@ $('.search-btn').on('click', function () {
                     title: selectedMovie.title,
                     releaseDate: selectedMovie.release_date || null,
                     rating: 5
+
                 };
+
+                console.log('Selected Movie Release Date:', selectedMovie.release_date);
+                console.log('Payload:', newEntry);
+
+
 
                 // Sende die Daten ans Backend
                 $.ajax({
@@ -190,6 +204,7 @@ $('.search-btn').on('click', function () {
                     data: JSON.stringify(newEntry),
                     success: function (response) {
                         console.log(`Film zur Watchlist ${selectedWatchlistId} hinzugefügt:`, response);
+                        console.log('Payload:', newEntry);
                         fetchWatchlists(); // Aktualisiere die Watchlists
                     },
                     error: function (error) {
@@ -197,6 +212,7 @@ $('.search-btn').on('click', function () {
                         alert('Fehler beim Hinzufügen des Films.');
                     }
                 });
+
 
                 $('.dialog-overlay').fadeOut(400, function () {
                     $(this).remove();
@@ -225,6 +241,7 @@ function fetchWatchlists() {
         method: 'GET',
         success: function (watchlists) {
             renderWatchlists(watchlists); // Render alle Watchlists mit der neuen Funktion
+            console.log('Gesendete Daten:', newEntry);
         },
         error: function (err) {
             console.error('Fehler beim Abrufen der Watchlists:', err);

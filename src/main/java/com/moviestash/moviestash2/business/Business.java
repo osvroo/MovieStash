@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.moviestash.moviestash2.persistence.WatchlistEntry;
 import com.moviestash.moviestash2.persistence.WatchlistEntryRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.BufferedReader;
@@ -50,8 +49,6 @@ public class Business {
     }
 
 
-
-
     // Eintrag in die Watchlist hinzufügen
     public WatchlistEntry addEntryToWatchlist(int watchlistId, WatchlistEntry entry) {
         System.out.println("Watchlist ID: " + watchlistId);
@@ -62,13 +59,14 @@ public class Business {
 
         entry.setWatchlist(watchlist);
         entry.setAddedAt(LocalDateTime.now());
+
+        // Release Date über den Setter setzen (optional mit Validierung)
+        if (entry.getReleaseDate() == null) {
+            entry.setReleaseDate("1900-01-01"); // Beispielformat, ggf. dynamisch anpassen
+        }
+
         return watchlistEntryRepository.save(entry);
     }
-
-
-
-
-
 
 
 
@@ -79,15 +77,6 @@ public class Business {
             throw new IllegalArgumentException("Eintrag mit ID " + id + " nicht gefunden.");
         }
     }
-
-
-
-
-
-
-
-
-
 
 
     //API Verbindung zu der Film Datenbank
@@ -124,6 +113,8 @@ public class Business {
                 Map<String, Object> movieData = new HashMap<>();
                 movieData.put("id", movieNode.path("id").asInt());
                 movieData.put("title", movieNode.path("title").asText());
+                String releaseDate = movieNode.path("release_date").asText(null);
+                movieData.put("release_date", releaseDate);
                 results.add(movieData);
             }
 

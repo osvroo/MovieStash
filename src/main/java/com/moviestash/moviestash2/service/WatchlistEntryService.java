@@ -15,12 +15,11 @@ import java.util.Map;
 public class WatchlistEntryService {
 
     private final Business business;
-    private final WatchlistEntryRepository repository;
 
     @Autowired
-    public WatchlistEntryService(Business business, WatchlistEntryRepository repository) {
+    public WatchlistEntryService(Business business) {
         this.business = business;
-        this.repository = repository;
+
     }
 
     @PostMapping
@@ -38,16 +37,14 @@ public class WatchlistEntryService {
         return ResponseEntity.ok(response);
     }
 
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteWatchlistEntry(@PathVariable int id) {
-        if (repository.existsById(id)) {
-            repository.deleteById(id);
-            return ResponseEntity.noContent().build(); // 204 No Content
-        } else {
-            return ResponseEntity.notFound().build(); // 404 Not Found
+        try {
+            business.deleteWatchlistEntryById(id);
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
         }
     }
-
 }
 
