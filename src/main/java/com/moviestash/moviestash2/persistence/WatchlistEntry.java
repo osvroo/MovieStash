@@ -64,7 +64,7 @@ public class WatchlistEntry {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
             this.releaseDate = LocalDate.parse(releaseDate, formatter);
         } else {
-            this.releaseDate = LocalDate.of(1900, 1, 1); // Platzhalterwert
+            this.releaseDate = LocalDate.of(1900, 1, 1);
         }
     }
 

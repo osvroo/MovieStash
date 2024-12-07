@@ -193,6 +193,10 @@ body {
     transition: transform 0.2s;
 }
 
+.star.filled {
+    color: #ffffff; /* Gefüllte Sterne */
+}
+
 .star:hover {
     transform: scale(1.1);
     color: rgb(37, 36, 59);

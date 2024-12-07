@@ -20,7 +20,6 @@ import com.moviestash.moviestash2.persistence.Watchlist;
 import com.moviestash.moviestash2.persistence.WatchlistRepository;
 
 
-
 @Service
 public class Business {
 
@@ -69,7 +68,6 @@ public class Business {
     }
 
 
-
     public void deleteWatchlistEntryById(int id) {
         if (watchlistEntryRepository.existsById(id)) {
             watchlistEntryRepository.deleteById(id);
@@ -78,6 +76,17 @@ public class Business {
         }
     }
 
+    public void updateWatchlistEntryRating(int entryId, int newRating) {
+        WatchlistEntry entry = watchlistEntryRepository.findById(entryId)
+                .orElseThrow(() -> new IllegalArgumentException("Eintrag nicht gefunden!"));
+
+        if (newRating < 1 || newRating > 5) {
+            throw new IllegalArgumentException("Bewertung muss zwischen 1 und 5 liegen!");
+        }
+
+        entry.setRating(newRating); // Bewertung aktualisieren
+        watchlistEntryRepository.save(entry); // Änderungen speichern
+    }
 
     //API Verbindung zu der Film Datenbank
     private static final String API_BASE_URL = "https://api.themoviedb.org/3/search/movie";
@@ -124,8 +133,3 @@ public class Business {
         return results;
     }
 }
-
-
-
-
-

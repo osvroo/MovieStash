@@ -46,5 +46,13 @@ public class WatchlistEntryService {
             return ResponseEntity.notFound().build();
         }
     }
-}
 
+    @PutMapping("/{id}/rating")
+    public ResponseEntity<Void> updateRating(@PathVariable int id, @RequestBody Map<String, Integer> request) {
+        int newRating = request.get("rating");
+        System.out.println("Empfangene ID: " + id);
+        System.out.println("Neue Bewertung: " + newRating);
+        business.updateWatchlistEntryRating(id, newRating);
+        return ResponseEntity.ok().build();
+    }
+}
