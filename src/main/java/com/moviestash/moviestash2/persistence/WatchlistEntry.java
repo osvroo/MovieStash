@@ -1,34 +1,44 @@
 package com.moviestash.moviestash2.persistence;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-@Entity
+// Entität, die einen Eintrag in einer Watchlist repräsentiert
+@Entity // Markiert diese Klasse als JPA-Entität
 public class WatchlistEntry {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id // Markiert das Attribut als Primary Key
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // Automatische Generierung der ID durch Datenbank
     private int entryId;
 
     @ManyToOne
-    @JoinColumn(name = "watchlist_id", nullable = false)
-    @JsonIgnore
+    @JoinColumn(name = "watchlist_id", nullable = false) // Foreign Key auf die Table "Watchlist"
+    @JsonIgnore // Verhindert, dass die Watchlist in JSON-Antworten ausgegeben wird → Vermeidung von rekursiven Datenstrukturen
     private Watchlist watchlist;
 
-    @Column(nullable = false)
+    @Column(nullable = false) // Titel
     private String title;
 
-    @Column(name = "release_date", nullable = true)
+    @Column(name = "release_date", nullable = true) // Erscheinungsdatum
     private LocalDate releaseDate;
 
-    @Column(nullable = false)
+    @Column(nullable = false) // Bewertung des Eintrags
     private float rating;
 
-    @Column(name = "added_at", nullable = false)
+    @Column(name = "added_at", nullable = false) // Zeitstempel, wann der Eintrag zur Watchlist hinzugefügt wurde
     private LocalDateTime addedAt;
+
+    // Setzt das Erscheinungsdatum
+    public void setReleaseDate(String releaseDate) {
+        if (releaseDate != null && !releaseDate.isEmpty() && !releaseDate.equals("null")) {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            this.releaseDate = LocalDate.parse(releaseDate, formatter);
+        } else {
+            this.releaseDate = LocalDate.of(1900, 1, 1); // Wenn das Datum leer oder ungültig ist, wird ein Standardwert verwendet
+        }
+    }
 
     // Getter und Setter
     public int getEntryId() {
@@ -57,15 +67,6 @@ public class WatchlistEntry {
 
     public LocalDate getReleaseDate() {
         return releaseDate;
-    }
-
-    public void setReleaseDate(String releaseDate) {
-        if (releaseDate != null && !releaseDate.isEmpty() && !releaseDate.equals("null")) {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-            this.releaseDate = LocalDate.parse(releaseDate, formatter);
-        } else {
-            this.releaseDate = LocalDate.of(1900, 1, 1);
-        }
     }
 
     public float getRating() {

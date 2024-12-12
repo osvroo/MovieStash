@@ -1,6 +1,5 @@
+// --- Generelle Optimierungen der Tooltips ---
 
-//-------------------------------------------------------------------------------
-//Funktion für bessere Tooltips
 $(document).ready(function () {
     $('body').on('mouseenter', '.action-btn, .add-btn, .delete-list-btn, .search-btn', function (event) {
 
@@ -33,27 +32,28 @@ $(document).ready(function () {
 });
 
 
-//-------------------------------------------------------------------------------
-//Suchfunktion der Filme über externe API
-
+// --- Suchfunktion der Filme über externe API ---
 
 $(document).ready(function () {
+    // Event-Listener für "input"-Ereignis auf Suchfeld
     $('.search-input').on('input', function () {
         const query = $(this).val().trim();
 
+        // Prüft, ob Eingabe länger als 2 Zeichen ist
         if (query.length > 2) {
-            fetchMovies(query);
+            fetchMovies(query); // Startet Suche, wenn Eingabe genügend lang ist
         } else {
-            $('.results').empty();
+            $('.results').empty(); // Löscht Ergebnisse, wenn Eingabe zu kurz ist
         }
     });
 
+    // Ruft Filme von Server-API ab, basierend auf eingegebener Suchanfrage
     function fetchMovies(query) {
-        const encodedQuery = encodeURIComponent(query);
+        const encodedQuery = encodeURIComponent(query); // Kodiert Anfrage für URL
         $.ajax({
-            url: '/movies/search',
+            url: '/movies/search', // API-Endpoint für Filmsuche
             method: 'GET',
-            data: { query: encodedQuery },
+            data: { query: encodedQuery }, // Übergibt Suchanfrage als Query-Parameter
             success: function (movies) {
 
                 displayResults(movies);
@@ -67,14 +67,18 @@ $(document).ready(function () {
 
     }
 
+    // --- Darstellung und Verarbeitung von Suchergebnissen ---
 
     function displayResults(movies) {
-        $('.results').empty();
+        $('.results').empty(); // Löscht vorherige Suchergebnisse, um neue anzuzeigen
 
+        // Prüft, ob Filme vorhanden sind und Liste nicht leer ist
         if (movies && movies.length > 0) {
+            // Iteriert über Liste der Filme und erstellt für jeden Film ein HTML-Element
             movies.forEach(movie => {
                 const releaseDate = movie.release_date ? movie.release_date : null;
 
+                // Erstellt das HTML für jeden Film
                 const resultHTML = `
                 <div class="result-item" 
                      data-id="${movie.id}" 
@@ -82,7 +86,7 @@ $(document).ready(function () {
                      data-release="${releaseDate}">
                     ${movie.title} 
                 </div>`;
-                $('.results').append(resultHTML);
+                $('.results').append(resultHTML); // Fügt das HTML für aktuellen Film in den Ergebnis-Container ein
 
 
             });
@@ -93,45 +97,46 @@ $(document).ready(function () {
 
         // Event-Handler für die Auswahl eines Films
         $('.result-item').on('click', function () {
+            // Erstellt Objekt mit Daten des ausgewählten Films
             const selectedMovie = {
                 id: $(this).data('id'),
                 title: $(this).data('title'),
                 release_date: $(this).data('release')
             };
 
-
+            // Aktualisiert Eingabefeld mit Titel des ausgewählten Films
             $('.search-input').val(selectedMovie.title);
+            // Speichert Filmdaten im Eingabefeld
             $('.search-input').data('movie', selectedMovie);
+            // Löscht Suchergebnisse
             $('.results').empty();
         });
     }
 });
 
-//-------------------------------------------------------------------------------
-//Hinzufügen des Filmes zur DB
-
+// --- Hinzufügen des Films zur Watchlist mit Dialogauswahl ---
 
 $('.search-btn').on('click', function () {
-    // Hole den ausgewählten Film aus der Eingabe
-    const selectedMovie = $('.search-input').data('movie'); // Daten aus dem Such-Click-Handler
+    // Holt Daten des ausgewählten Films aus Eingabefeld
+    const selectedMovie = $('.search-input').data('movie');
 
     if (!selectedMovie) {
         alert('Bitte einen Film aus der Suche auswählen.');
         return;
     }
 
-    // Bestehenden Dialog entfernen, falls vorhanden
     $('.dialog-overlay').remove();
 
-    // Abrufen der Watchlists und Erstellen des Dialogs
+    // AJAX-Anfrage: Abrufen der verfügbaren Watchlists
     $.ajax({
-        url: '/api/watchlists',
+        url: '/api/watchlists', // API-Endpoint für Watchlists
         method: 'GET',
         success: function (watchlists) {
+            // Generiert dynamisches HTML für verfügbare Watchlists
             let dynamicListsHTML = '';
 
-            // Dynamische Checkbox-Liste erstellen
             watchlists.forEach(watchlist => {
+                // Erstellt Radio-Button-Option für jede Watchlist
                 dynamicListsHTML += `
                     <div>
                         <label>
@@ -142,6 +147,7 @@ $('.search-btn').on('click', function () {
                 `;
             });
 
+            // HTML für den Dialog mit der Watchlist-Auswahl
             const dialogHTML = `
                 <div class="dialog-overlay">
                     <div class="dialog">
@@ -157,19 +163,19 @@ $('.search-btn').on('click', function () {
                 </div>
             `;
 
-            // Dialog zum Body hinzufügen
+            // Fügt Dialog zur Seite hinzu und blendet ihn ein
             $('body').append(dialogHTML);
             $('.dialog-overlay').fadeIn(400);
 
-            // Abbrechen-Button
             $('#dialog-cancel').click(function () {
                 $('.dialog-overlay').fadeOut(400, function () {
                     $(this).remove();
                 });
             });
 
-            // Bestätigen-Button
+            // Event-Handler für den Bestätigen-Button
             $('#dialog-confirm').click(function () {
+                // Holt ID der ausgewählten Watchlist
                 const selectedWatchlistId = $('input[name="watchlist"]:checked').val();
 
                 if (!selectedWatchlistId) {
@@ -177,6 +183,7 @@ $('.search-btn').on('click', function () {
                     return;
                 }
 
+                // Erstellen eines neuen Eintrags mit Film-Daten
                 const newEntry = {
                     title: selectedMovie.title,
                     releaseDate: selectedMovie.release_date || null,
@@ -184,22 +191,21 @@ $('.search-btn').on('click', function () {
 
                 };
 
-
-                // Sende die Daten ans Backend
+                // AJAX-Anfrage: Hinzufügen des Films zur ausgewählten Watchlist
                 $.ajax({
                     url: `/api/watchlist-entries?watchlistId=${selectedWatchlistId}`,
                     method: 'POST',
-                    contentType: 'application/json',
+                    contentType: 'application/json', // Datentyp der Anfrage
                     data: JSON.stringify(newEntry),
                     success: function (response) {
-                        fetchWatchlists();
+                        fetchWatchlists(); // Aktualisiert Watchlists nach erfolgreichem Hinzufügen
                     },
                     error: function (error) {
                         alert('Fehler beim Hinzufügen des Films.');
                     }
                 });
 
-
+                // Schliesst Dialog nach erfolgreicher Aktion
                 $('.dialog-overlay').fadeOut(400, function () {
                     $(this).remove();
                 });
@@ -213,19 +219,15 @@ $('.search-btn').on('click', function () {
     });
 });
 
+// --- Laden und Anzeigen von Watchlists / Filmen ---
 
-
-
-//-------------------------------------------------------------------------------
-//Darstellen der Watchlist und Filme
-
-
+// Funktion zum Abrufen aller Watchlists vom Server
 function fetchWatchlists() {
     $.ajax({
-        url: '/api/watchlists', // Abruf der gesamten Watchlists
+        url: '/api/watchlists', // API-Endpoint für Watchlists
         method: 'GET',
         success: function (watchlists) {
-            renderWatchlists(watchlists); // Render alle Watchlists mit der neuen Funktion
+            renderWatchlists(watchlists); // Übergibt erhaltene Watchlists an Render-Function
 
         },
         error: function (err) {
@@ -234,18 +236,22 @@ function fetchWatchlists() {
     });
 }
 
+// Funktion zum Rendern der Watchlists auf der Seite
 function renderWatchlists(watchlists) {
     $('.list-list').empty();
 
+    // Überprüft, ob Watchlists vorhanden sind
     if (watchlists && watchlists.length > 0) {
         watchlists.forEach(watchlist => {
             let entriesHTML = '';
 
+            // Überprüft, ob Einträge in Watchlist vorhanden sind
             if (watchlist.entries && watchlist.entries.length > 0) {
                 watchlist.entries.forEach(entry => {
-                    const filledStars = entry.rating || 0; // Anzahl ausgefüllter Sterne
+                    const filledStars = entry.rating || 0; // Bewertungssterne, Default = 0
                     const totalStars = 5; // Gesamtanzahl Sterne
 
+                    // Generiert HTML-Darstellung der Sterne
                     let starsHTML = '';
                     for (let i = 1; i <= totalStars; i++) {
                         if (i <= filledStars) {
@@ -255,6 +261,7 @@ function renderWatchlists(watchlists) {
                         }
                     }
 
+                    // Generiert HTML-Darstellung eines Films
                     entriesHTML += `
                         <div class="film-card">
                             <div class="film-image">
@@ -279,6 +286,7 @@ function renderWatchlists(watchlists) {
                 entriesHTML = '<div class="info">Keine Filme in dieser Liste.</div>';
             }
 
+            // Generiert die HTML-Darstellung der Watchlist
             const watchlistHTML = `
                 <div class="film-list">
                     <div class="list-header">
@@ -287,6 +295,7 @@ function renderWatchlists(watchlists) {
                     ${entriesHTML}
                 </div>`;
 
+            // Fügt Watchlist zum Container hinzu
             $('.list-list').append(watchlistHTML);
         });
     } else {
@@ -294,53 +303,56 @@ function renderWatchlists(watchlists) {
     }
 }
 
+// Funktion, die beim Laden der Seite aufgerufen wird
 $(document).ready(function () {
-    fetchWatchlists();
+    fetchWatchlists(); // Ladet Watchlists beim Start der Applikation
 });
 
+// --- Löschen eines Filmeintrags aus Watchlist ---
 
-//-------------------------------------------------------------------------------
-//Löschen des Filmes
-
+// Event-Handler für Klick auf Löschen-Button (action-btn)
 $(document).on('click', '.action-btn', function () {
-    const entryId = $(this).data('id'); // Hole die ID des zu löschenden Films
+    const entryId = $(this).data('id'); // Holt ID des zu löschenden Films
 
+    // Fehlermeldung, wenn keine gültige ID vorhanden ist
     if (!entryId) {
         alert('Fehler: Keine gültige ID gefunden.');
         return;
     }
 
-    // AJAX DELETE-Anfrage
+    // // AJAX-Anfrage: Löschen des Filmeintrages
     $.ajax({
-        url: `/api/watchlist-entries/${entryId}`, // Endpunkt für das Löschen
+        url: `/api/watchlist-entries/${entryId}`, // / API-Endpoint für das Löschen des Eintrags
         method: 'DELETE',
         success: function () {
-            fetchWatchlists(); // Aktualisiere die Liste nach dem Löschen
+            fetchWatchlists(); // Aktualisiert Watchlists nach erfolgreichem Löschen
         },
         error: function (error) {
         }
     });
 });
 
-//-------------------------------------------------------------------------------
-//Bewerten des Filmes
+// --- Bewertung eines Filmes durch Sterneauswahl ---
+
+// Event-Handler für Klick auf einen Bewertungsstern
 $(document).on('click', '.star', function () {
     const rating = $(this).data('value'); // Hole die Bewertung aus dem Button
     const entryId = $(this).closest('.film-card').find('.action-btn').data('id'); // Hole die ID des Films
 
+    // Fehlermeldung, wenn keine gültige ID gefunden wurde
     if (!entryId) {
         alert('Fehler: Keine gültige Film-ID gefunden.');
         return;
     }
 
-    // AJAX-Anfrage zum Aktualisieren der Bewertung
+    // AJAX-Anfrage: Aktualisierung der Bewertung
     $.ajax({
-        url: `/api/watchlist-entries/${entryId}/rating`, // API-Endpunkt für die Bewertung
+        url: `/api/watchlist-entries/${entryId}/rating`, // API-Endpoint für Aktualisierung der Bewertung
         method: 'PUT',
         contentType: 'application/json',
         data: JSON.stringify({ rating: rating }), // Sende die neue Bewertung
         success: function () {
-            fetchWatchlists(); // Aktualisiere die Watchlist-Darstellung
+            fetchWatchlists(); // // Aktualisiert Watchlist-Darstellung nach erfolgreichem Update
         },
         error: function (error) {
             alert('Fehler beim Aktualisieren der Bewertung.');
